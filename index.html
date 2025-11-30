@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Mini Ecommerce Store</title>
+
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f4f4f4; transition: .3s; }
+
+    /* HEADER */
+    header {
+        background: #222; color: #fff; padding: 15px 20px;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .theme-toggle {
+        background: white; color: black; 
+        padding: 5px 10px; border-radius: 5px; cursor: pointer;
+        font-weight: bold;
+    }
+
+    .cart { font-size: 22px; }
+
+    /* SEARCH BAR */
+    .search-box { text-align: center; margin: 20px 0; }
+    .search-input {
+        padding: 10px; width: 60%; border: 1px solid #aaa;
+        border-radius: 5px; font-size: 16px;
+    }
+
+    /* FILTERS */
+    .filters { text-align: center; padding: 10px; }
+    .filter-btn {
+        padding: 10px 15px; margin: 5px; border: none;
+        background: #3498db; color: white; cursor: pointer;
+        border-radius: 5px;
+    }
+    .filter-btn:hover { background: #1d6fa5; }
+
+    /* SORT */
+    .sort-box { text-align: center; margin: 10px 0; }
+    .sort-select {
+        padding: 10px; border-radius: 5px; border: 1px solid #444;
+    }
+
+    /* PRODUCT GRID */
+    #product-container {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 20px; padding: 20px;
+    }
+
+    .product {
+        background: white; padding: 15px; border-radius: 10px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.1); text-align: center;
+        transition: .2s;
+    }
+    .product:hover { transform: scale(1.04); }
+
+    .product img {
+        width: 100%; height: 180px; object-fit: cover; border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .add-btn {
+        padding: 8px 12px; background: #27ae60; color: white;
+        border: none; cursor: pointer; border-radius: 5px; margin-top: 10px;
+    }
+    .add-btn:hover { background: #1e8449; }
+
+    /* CART POPUP */
+    .popup {
+        position: fixed; top: 20px; right: 20px;
+        background: #27ae60; color: white;
+        padding: 12px 20px; border-radius: 8px;
+        display: none;
+        animation: fadeInOut 2s;
+    }
+    @keyframes fadeInOut {
+        0% { opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* MODAL */
+    .modal {
+        position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: none; justify-content: center; align-items: center;
+    }
+
+    .modal-content {
+        background: white; width: 350px; padding: 20px;
+        border-radius: 10px; text-align: center; animation: show .3s;
+    }
+
+    @keyframes show {
+        from { transform: scale(0.6); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal img { width: 100%; border-radius: 10px; }
+
+    .close-btn {
+        background: red; color: white; padding: 8px 12px; border: none;
+        margin-top: 10px; border-radius: 5px; cursor: pointer;
+    }
+
+    /* DARK MODE */
+    .dark { background: #222; color: white; }
+    .dark .product { background: #333; color: white; }
+    .dark header { background: black; }
+    .dark .filter-btn { background: #555; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Mini Ecommerce Store</h2>
+    <div>
+        <span class="theme-toggle" id="theme-toggle">🌙 Dark Mode</span>
+        &nbsp;&nbsp;
+        <span class="cart">🛒 <span id="cart-count">0</span></span>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search-box">
+    <input type="text" id="search-input" class="search-input" placeholder="Search for products...">
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+    <button class="filter-btn" data-category="all">All</button>
+    <button class="filter-btn" data-category="electronics">Electronics</button>
+    <button class="filter-btn" data-category="fashion">Fashion</button>
+    <button class="filter-btn" data-category="home">Home</button>
+</div>
+
+<!-- SORT -->
+<div class="sort-box">
+    <select id="sort-select" class="sort-select">
+        <option value="default">Sort by</option>
+        <option value="low-high">Price: Low → High</option>
+        <option value="high-low">Price: High → Low</option>
+    </select>
+</div>
+
+<!-- PRODUCTS -->
+<div id="product-container"></div>
+
+<!-- CART POPUP -->
+<div id="popup" class="popup">Added to Cart ✔</div>
+
+<!-- PRODUCT MODAL -->
+<div id="modal" class="modal">
+    <div class="modal-content" id="modal-content">
+        <!-- dynamic -->
+    </div>
+</div>
+
+<script>
+const products = [
+    { id: 1, name: "Smartphone", category: "electronics", price: 15000, image: "https://m.media-amazon.com/images/I/81dT7CUY6GL._AC_UF894,1000_QL80_.jpg" },
+    { id: 2, name: "Headphones", category: "electronics", price: 1200, image: "https://m.media-amazon.com/images/I/71+9qPH41VL._AC_UF1000,1000_QL80_.jpg" },
+    { id: 3, name: "Men T-Shirt", category: "fashion", price: 499, image: "https://m.media-amazon.com/images/I/61RwnXpjpHL._AC_UY1100_.jpg" },
+    { id: 4, name: "Sofa Cushion", category: "home", price: 799, image: "https://m.media-amazon.com/images/I/71sF-KQ3P+L._AC_UF894,1000_QL80_.jpg" },
+    { id: 5, name: "Gaming Mouse", category: "electronics", price: 899, image: "https://m.media-amazon.com/images/I/61mtLbnzJoL._AC_UF894,1000_QL80_.jpg" }
+];
+
+let cart = 0;
+const container = document.getElementById("product-container");
+const cartCount = document.getElementById("cart-count");
+const popup = document.getElementById("popup");
+const modal = document.getElementById("modal");
+const modalContent = document.getElementById("modal-content");
+
+function displayProducts(list) {
+    container.innerHTML = "";
+    list.forEach(p => {
+        container.innerHTML += `
+        <div class="product">
+            <img src="${p.image}" onclick="openModal('${p.image}','${p.name}',${p.price})">
+            <h3>${p.name}</h3>
+            <p>₹${p.price}</p>
+            <button class="add-btn" onclick="addToCart()">Add to Cart</button>
+        </div>
+        `;
+    });
+}
+
+/* ADD TO CART */
+function addToCart() {
+    cart++;
+    cartCount.innerText = cart;
+
+    popup.style.display = "block";
+    setTimeout(() => popup.style.display = "none", 1500);
+}
+
+/* FILTER */
+document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.onclick = () => {
+        let cat = btn.getAttribute("data-category");
+        if (cat === "all") displayProducts(products);
+        else displayProducts(products.filter(p => p.category === cat));
+    };
+});
+
+/* SEARCH */
+document.getElementById("search-input").onkeyup = (e) => {
+    let keyword = e.target.value.toLowerCase();
+    displayProducts(products.filter(p => p.name.toLowerCase().includes(keyword)));
+};
+
+/* SORTING */
+document.getElementById("sort-select").onchange = (e) => {
+    let val = e.target.value;
+    let sorted = [...products];
+
+    if (val === "low-high") sorted.sort((a,b)=>a.price-b.price);
+    if (val === "high-low") sorted.sort((a,b)=>b.price-a.price);
+
+    displayProducts(sorted);
+};
+
+/* PRODUCT MODAL */
+function openModal(img, name, price) {
+    modal.style.display = "flex";
+    modalContent.innerHTML = `
+        <img src="${img}">
+        <h2>${name}</h2>
+        <h3>₹${price}</h3>
+        <button class="close-btn" onclick="closeModal()">Close</button>
+    `;
+}
+function closeModal() { modal.style.display = "none"; }
+
+/* DARK / LIGHT MODE */
+document.getElementById("theme-toggle").onclick = () => {
+    document.body.classList.toggle("dark");
+};
+
+displayProducts(products);
+</script>
+
+</body>
+</html>
